@@ -5,6 +5,35 @@
         <link>https://github.com/SmithWinter/VibeBookworm-releases/releases</link>
         <language>en</language>
         <item>
+            <title>1.0.0-beta.7</title>
+            <pubDate>Sat, 28 Nov 2026 21:04:48 +0700</pubDate>
+            <sparkle:version>165</sparkle:version>
+            <sparkle:shortVersionString>1.0.0-beta.7</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[This release makes deleting a bookmark truly reversible, keeps the app responsive while the browser is being read, and hardens the update path: checkpoints written by beta.6 still load, and a release artifact that carries no Team ID can no longer pass verification.
+
+### Fixed
+
+- **Deleting a bookmark is undoable again.** The removal checkpoint was sealed in a shape the undo reader could not decode, so *Undo* always reported an error and the deleted bookmark was lost. Undo now restores the bookmark together with every folder it was in, and a second undo reports that it was already restored instead of duplicating it.
+- **Undo no longer blocks the whole app.** Undo held the single database lock while it talked to the browser; the lock is now released first, and browser calls are awaited instead of blocking a runtime thread.
+- **A finished operation cannot be run twice.** Re-running a completed operation is refused, and a failed browser read is never mistaken for "the bookmark is absent".
+- **The core shuts down cleanly on SIGTERM**, exactly like an intentional stop, instead of being killed mid-write.
+- **A second app window gets a clear "session already active" error** instead of silently displacing the first session.
+- **A malformed frame closes the session** instead of leaving it half-open; the host and the daemon now share one frame-size ceiling.
+- **The destructive sync actions really ask first.** "Remove all" and the other destructive actions show a confirmation dialog and delete only for the bookmark they name; failures are shown instead of being swallowed.
+- **The setup screen only reports a native host install that is actually on disk.**
+- **Checkpoints written by beta.6 still load.** Payloads sealed before the internal `kind` tag are read with a fallback, so your undo history from beta.6 keeps working.
+- **Release verification fails an unsigned artifact.** A build without a Team ID (ad-hoc signed) is rejected by `verify-release.sh`, so it can no longer be handed to testers by mistake.
+
+### Changed
+
+- **Firefox 112 is the minimum supported version** (verified against Mozilla's compatibility data).
+- **The oversized-frame test is deterministic**, and test helper processes no longer leak log lines into the test runner's output.
+]]></description>
+            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.7/Agent-Bookworm-1.0.0-beta.7.dmg" length="8221362" type="application/octet-stream" sparkle:edSignature="VWaj0fOizdIZ0ONl9mUJm6AtYzZRss0oggCdJgGRZlUcoyY05moUuK2qAdjRe6WV4bToUzgqv5+7U7RH3C0kAg=="/>
+        </item>
+        <item>
             <title>1.0.0-beta.6</title>
             <pubDate>Thu, 19 Nov 2026 11:16:04 +0700</pubDate>
             <sparkle:version>141</sparkle:version>
@@ -49,30 +78,6 @@
 - **Confirm suggestion and Not related did nothing.** Confirming saved the redirect but left the card on screen, and any further press failed silently. Cards now disappear once you decide, buttons are disabled while a decision is saved, and errors are shown instead of dropped.
 ]]></description>
             <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.5/Agent-Bookworm-1.0.0-beta.5.dmg" length="8090586" type="application/octet-stream" sparkle:edSignature="zdr1cPwMU/eUFYwuHooErZjf+ZXwzKA2lMN9HlELELArac8BJwQ/14qMem4WXPH2Mww8jJa6W17DQA4gq0GEBQ=="/>
-        </item>
-        <item>
-            <title>1.0.0-beta.4</title>
-            <pubDate>Tue, 17 Nov 2026 15:35:08 +0700</pubDate>
-            <sparkle:version>133</sparkle:version>
-            <sparkle:shortVersionString>1.0.0-beta.4</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Agent Bookworm now updates itself, and the duplicate screen can drop a bookmark from every export in one step.
-
-### New
-
-- **Automatic updates.** Agent Bookworm checks for new versions once a day and installs them for you. Use **Check for Updates…** in the app menu to check now, or turn automatic checks off in Settings.
-- **Drop all copies of a duplicate.** Each duplicate group has a **Drop all** button next to **Keep selected copies**. It removes every copy of that bookmark from the exported HTML after you confirm. The bookmark stays in your library.
-
-### Fixed
-
-- **One row per browser.** Safari no longer shows up twice in the sidebar after a file import, and Chrome no longer gets a second row when you add another Chrome profile. Existing duplicate rows are merged on first launch, and your library is backed up before that happens.
-- **Bookmark counts for every browser.** Browser profiles showed "Not connected" and no count. Every profile now shows how many bookmarks it holds.
-- **"Core Engine Unavailable" after a hiccup.** The app reconnects to its engine on its own instead of showing the banner the moment the connection drops.
-- **Engine restart loop.** Opening the app while an older engine was still running could restart the engine over and over. That no longer happens.
-- **No more lost bookmarks when two profiles share a name.** Importing a profile whose name matched another browser's profile could replace that profile's bookmarks. Each profile now keeps its own.
-]]></description>
-            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.4/Agent-Bookworm-1.0.0-beta.4.dmg" length="7949063" type="application/octet-stream" sparkle:edSignature="x4A5/VMTU2fSEcZa8zRCs9fTv0GXcc3WzBeVtV8EiqaSlRDh5rlOu9DE+xb+pnSmKm8m3Kb3H0tGkRJ8ZPBhDg=="/>
         </item>
     </channel>
 </rss>
