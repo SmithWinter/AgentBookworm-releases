@@ -5,6 +5,40 @@
         <link>https://github.com/SmithWinter/VibeBookworm-releases/releases</link>
         <language>en</language>
         <item>
+            <title>1.0.0-beta.9</title>
+            <pubDate>Mon, 30 Nov 2026 14:58:38 +0700</pubDate>
+            <sparkle:version>180</sparkle:version>
+            <sparkle:shortVersionString>1.0.0-beta.9</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[# Agent Bookworm 1.0.0-beta.9
+
+This release adds empty-folder housekeeping after reconciliation, makes the app feel more alive with a small set of animations, and fixes a set of reliability issues found in review — including a service-worker process leak in the sidecar and a suspended-worker flush gap in the browser extension.
+
+### Added
+
+- **Empty-folder cleanup.** After reconciliation, the Reconciliation screen now lists folders that ended up empty, with a one-click cleanup. The cleanup runs in a single transaction, is preceded by an encrypted checkpoint, and can be undone from the Activity log. The commands are app-only: browser-extension frames are rejected by the allowlist.
+
+### Fixed
+
+- **Activity log readability.** Each row now shows a localized label for what happened (reconciliation applied, bookmark removed, folder cleanup, …) with a tinted status and a relative timestamp ("Vừa xong" / 5 minutes ago), instead of raw `op_…` ids.
+- **Sidecar process leak.** A restart race could spawn `bg-cored` after the old process was killed, leaving an orphan daemon behind. Teardown is now awaited and idempotent, and test teardown can no longer be skipped.
+- **Empty-folder detection no longer re-decrypts the whole library on every refresh.** The detected list is cached behind a dirty flag that is invalidated by any command that can change placements (reconciliation decisions, tombstones, conflict resolves, repairs, plan approvals, operations, undo, imports, reconnects). The core still re-validates every folder at apply time, so a stale cache can only cause a refusal — never a deletion.
+- **The browser extension no longer loses queued changes when its service worker is suspended.** The 2 s flush interval died with the worker; a `chrome.alarms` wake now flushes the persisted change queue (Chrome clamps alarms to 30 s, Firefox to 1 min, so flush latency grows while suspended — the queue itself is persisted).
+
+### Changed
+
+- **Motion quick-wins** on the existing motion system (every animation respects Reduce Motion): the save-from-extension sheet cross-fades between its states and celebrates a successful save; the Library list animates when you switch filter tabs or load more; the bookmark inspector cross-fades when the selection changes.
+- Internal test hardening: polling assertions now wait on recorded effects, not intermediate flags.
+
+### Notes for testers
+
+- No protocol or on-disk format changed; existing libraries and checkpoints are untouched.
+- The empty-folder card refreshes on connect, on the refresh button, and after a cleanup. The cleanup itself always re-validates against the library, so pressing it on a stale list can only produce a refusal message, never a wrong deletion.
+]]></description>
+            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.9/Agent-Bookworm-1.0.0-beta.9.dmg" length="8429914" type="application/octet-stream" sparkle:edSignature="djyuq5yNtSb9e0k5KggLAk+ZaSDQON/2CFsXGcW2qGOGVqThnNhX+F8qE0ICFHaUNK7wM2iGIqkLg+WMGffLDQ=="/>
+        </item>
+        <item>
             <title>1.0.0-beta.8</title>
             <pubDate>Sun, 29 Nov 2026 22:33:58 +0700</pubDate>
             <sparkle:version>169</sparkle:version>
@@ -55,31 +89,6 @@ This release fixes the bookmark library's review workflow: the filter tabs now a
 - **The oversized-frame test is deterministic**, and test helper processes no longer leak log lines into the test runner's output.
 ]]></description>
             <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.7/Agent-Bookworm-1.0.0-beta.7.dmg" length="8221362" type="application/octet-stream" sparkle:edSignature="VWaj0fOizdIZ0ONl9mUJm6AtYzZRss0oggCdJgGRZlUcoyY05moUuK2qAdjRe6WV4bToUzgqv5+7U7RH3C0kAg=="/>
-        </item>
-        <item>
-            <title>1.0.0-beta.6</title>
-            <pubDate>Thu, 19 Nov 2026 11:16:04 +0700</pubDate>
-            <sparkle:version>141</sparkle:version>
-            <sparkle:shortVersionString>1.0.0-beta.6</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[The app no longer freezes while a plan is being applied, the core stops leaking a connection every time one closes, and the Safari extension builds and carries the entitlement Safari requires.
-
-### Fixed
-
-- **The app stays responsive while a plan is applied.** Applying a plan held the single database lock for the whole operation, including every call to the browser. One plan covering twenty bookmarks could stall every other screen for minutes. The lock is now held only while the app writes, and a separate guard keeps two plans from writing to the same browser profile at once.
-- **The core no longer leaks a connection.** Every closed connection left a task and both socket halves behind, because the writer task was awaited before its senders were dropped. A long session accumulated them.
-- **A queued change is no longer dropped.** When the browser answered `success: false`, the queued mutation was deleted as though it had worked. It now stays queued and is retried.
-- **The connection banner says why the core stopped.** It showed only the title; the reason is now visible.
-- **No plaintext copy of encrypted rows is left behind.** The pre-migration backup was kept forever, including the rows migration 3 encrypts. It is now removed once every migration commits, and kept only when one fails.
-- **The Safari extension builds again.** Packaging assembles the appex with `swiftc` instead of `xcodebuild` on a project that has no `project.pbxproj`, so `package-app.sh` reaches the DMG again, and the bundle carries the sandbox entitlement Safari requires.
-
-### New
-
-- **Every check runs on every push.** CI runs `check-all.sh` on each push and pull request, and packages the app on a tag.
-- **The Safari extension and the workflow are checked automatically.** `check-all.sh` builds the extension and verifies what Safari needs — the bundle id extends the app's, the principal class is really in the binary, the signature seals `Info.plist`, the sandbox entitlement is present — and rejects a workflow with an unknown runner label, an unpinned action or a missing script.
-]]></description>
-            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.6/Agent-Bookworm-1.0.0-beta.6.dmg" length="8109130" type="application/octet-stream" sparkle:edSignature="ErE+DHzkOeeZwUGmDVoriu0cy/iNdGD+4YiBvZR2EkirMDJK6a4qo3+sCtnrCFAvX+S5eado/ZGCGCiatjGgCA=="/>
         </item>
     </channel>
 </rss>
