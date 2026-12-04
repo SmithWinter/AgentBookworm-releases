@@ -5,6 +5,51 @@
         <link>https://github.com/SmithWinter/VibeBookworm-releases/releases</link>
         <language>en</language>
         <item>
+            <title>1.0.0-beta.11</title>
+            <pubDate>Fri, 04 Dec 2026 18:50:36 +0700</pubDate>
+            <sparkle:version>290</sparkle:version>
+            <sparkle:shortVersionString>1.0.0-beta.11</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[# Agent Bookworm 1.0.0-beta.11
+
+This release makes sync reliable for large bookmark libraries and removes two UI freezes found in
+the 2026-12-04 full audit, plus a small hardening pass on the import path. No data is migrated; the
+library is rebuilt from the browser on the first resync after the update.
+
+### Fixed
+
+- **Large bookmark libraries sync reliably again.** The browser extension now sends the bookmark
+  snapshot to the app in size-capped chunks instead of one oversized message. Previously, any
+  library over roughly 1 MiB was dropped by the connection limit, so a full resync could repeat on
+  every flush without ever succeeding and the app's library could quietly lag behind the browser.
+  Chunked paging is negotiated between the extension and the daemon, so older components keep
+  working unchanged.
+- **Oversized messages no longer kill the extension connection.** The native messaging host now
+  reports an oversized frame back to the extension and keeps relaying instead of shutting down;
+  the extension records the error and asks for a resync on the next flush, as designed.
+- **Scanning browser profiles no longer freezes the app window.** The disk scan that lists every
+  Chrome/Brave/Edge/Safari profile now runs in the background.
+- **Importing a ZIP archive no longer freezes the app window.** Archive listing and extraction run
+  in the background; you can keep using the app while a large archive is unpacked.
+- **The import-source picker clears its selection after a fully successful import**, so tapping
+  "Import" again does not re-import everything by accident. A partial failure keeps the selection so
+  you can retry just the failed sources.
+
+### Security
+
+- **Import refuses a file whose final name was swapped for a symbolic link at the last moment.** The
+  import file is now opened with the kernel's no-follow flag, closing a residual race between the
+  path check and the open. The home-directory confinement from beta.10 is unchanged.
+
+### Internal
+
+- Every protocol fixture is round-trip tested, including the new paged snapshot command, so the
+  wire format cannot drift silently between the app, the daemon and the extensions.
+]]></description>
+            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.11/Agent-Bookworm-1.0.0-beta.11.dmg" length="9324641" type="application/octet-stream" sparkle:edSignature="MxQrDC80CxDFaIwMRoVJc5BkHJW4piGQOUBr+ZXz4fmDgL5sm12YJzzAW8h92Lk2VKj4VGGK3FP8b2nfLaYxCg=="/>
+        </item>
+        <item>
             <title>1.0.0-beta.9</title>
             <pubDate>Mon, 30 Nov 2026 14:58:38 +0700</pubDate>
             <sparkle:version>180</sparkle:version>
@@ -60,35 +105,6 @@ This release fixes the bookmark library's review workflow: the filter tabs now a
 - The review-status flags shown by the filter tabs are derived from each bookmark's placements, so no protocol or on-disk format changed; existing libraries and checkpoints are untouched.
 ]]></description>
             <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.8/Agent-Bookworm-1.0.0-beta.8.dmg" length="8268727" type="application/octet-stream" sparkle:edSignature="OT9jkOhlxkQKoLm8pCXdDE/AnnjMxYdPHaF+D+uv/53GNexqatcBCr2qla6h4/72inET98vkQbBLTu6Mc51NCA=="/>
-        </item>
-        <item>
-            <title>1.0.0-beta.7</title>
-            <pubDate>Sat, 28 Nov 2026 21:04:48 +0700</pubDate>
-            <sparkle:version>165</sparkle:version>
-            <sparkle:shortVersionString>1.0.0-beta.7</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[This release makes deleting a bookmark truly reversible, keeps the app responsive while the browser is being read, and hardens the update path: checkpoints written by beta.6 still load, and a release artifact that carries no Team ID can no longer pass verification.
-
-### Fixed
-
-- **Deleting a bookmark is undoable again.** The removal checkpoint was sealed in a shape the undo reader could not decode, so *Undo* always reported an error and the deleted bookmark was lost. Undo now restores the bookmark together with every folder it was in, and a second undo reports that it was already restored instead of duplicating it.
-- **Undo no longer blocks the whole app.** Undo held the single database lock while it talked to the browser; the lock is now released first, and browser calls are awaited instead of blocking a runtime thread.
-- **A finished operation cannot be run twice.** Re-running a completed operation is refused, and a failed browser read is never mistaken for "the bookmark is absent".
-- **The core shuts down cleanly on SIGTERM**, exactly like an intentional stop, instead of being killed mid-write.
-- **A second app window gets a clear "session already active" error** instead of silently displacing the first session.
-- **A malformed frame closes the session** instead of leaving it half-open; the host and the daemon now share one frame-size ceiling.
-- **The destructive sync actions really ask first.** "Remove all" and the other destructive actions show a confirmation dialog and delete only for the bookmark they name; failures are shown instead of being swallowed.
-- **The setup screen only reports a native host install that is actually on disk.**
-- **Checkpoints written by beta.6 still load.** Payloads sealed before the internal `kind` tag are read with a fallback, so your undo history from beta.6 keeps working.
-- **Release verification fails an unsigned artifact.** A build without a Team ID (ad-hoc signed) is rejected by `verify-release.sh`, so it can no longer be handed to testers by mistake.
-
-### Changed
-
-- **Firefox 112 is the minimum supported version** (verified against Mozilla's compatibility data).
-- **The oversized-frame test is deterministic**, and test helper processes no longer leak log lines into the test runner's output.
-]]></description>
-            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.7/Agent-Bookworm-1.0.0-beta.7.dmg" length="8221362" type="application/octet-stream" sparkle:edSignature="VWaj0fOizdIZ0ONl9mUJm6AtYzZRss0oggCdJgGRZlUcoyY05moUuK2qAdjRe6WV4bToUzgqv5+7U7RH3C0kAg=="/>
         </item>
     </channel>
 </rss>
