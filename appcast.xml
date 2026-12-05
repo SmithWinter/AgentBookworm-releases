@@ -5,6 +5,45 @@
         <link>https://github.com/SmithWinter/VibeBookworm-releases/releases</link>
         <language>en</language>
         <item>
+            <title>1.0.0-beta.12</title>
+            <pubDate>Sat, 05 Dec 2026 09:54:40 +0700</pubDate>
+            <sparkle:version>304</sparkle:version>
+            <sparkle:shortVersionString>1.0.0-beta.12</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[# Agent Bookworm 1.0.0-beta.12
+
+This release rethinks the app's main flow and lets you choose exactly which browser profiles a
+health scan covers. The sidebar is now five destinations, a new Overview screen greets you, and
+Health shows its results in tabs. No data is migrated; your library is untouched.
+
+### New
+
+- **Scan exactly the profiles you want.** The Health scan board lists every detected browser
+  profile (Chrome, Brave, Edge, Safari, …) with a checkbox, so one scan can cover one profile or
+  all of them. The chosen scope is sent to the daemon as an explicit profile list.
+- **The whole app flow is redesigned around five destinations.** The sidebar is now Overview,
+  Library, Health, Transfer and Settings (shortcuts Cmd+1…Cmd+5).
+- **New Overview landing screen.** A shared profile strip shows the browser profiles at a
+  glance and leads into the next action.
+- **Health results are grouped in tabs** — scan results, duplicates and sync issues — with a
+  badge counting open issues, so the outcome of a scan is readable at a glance.
+- **Settings absorbs Rules and Activity**, so everything about the app's behaviour lives in one
+  place. The Library screen reuses the shared profile strip.
+
+### Changed
+
+- **Repairs always show a preview before applying.** The repair preview is unchanged in spirit:
+  you still see exactly what will change before anything is applied.
+
+### Internal
+
+- Scan scope can be expressed as a profile list end to end (core model, daemon protocol,
+  app UI), resolving through bookmark placements, so future scan options have one clear shape.
+]]></description>
+            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.12/Agent-Bookworm-1.0.0-beta.12.dmg" length="9462501" type="application/octet-stream" sparkle:edSignature="EeRK8FQZghpudhE4uI/Dd+Md+z0tMFIhtZXvqScz+22I54MlLuSm7pX3MqmnyNWECP1KRhlEW7GGY5IgKtBuBQ=="/>
+        </item>
+        <item>
             <title>1.0.0-beta.11</title>
             <pubDate>Fri, 04 Dec 2026 18:50:36 +0700</pubDate>
             <sparkle:version>290</sparkle:version>
@@ -82,29 +121,6 @@ This release adds empty-folder housekeeping after reconciliation, makes the app 
 - The empty-folder card refreshes on connect, on the refresh button, and after a cleanup. The cleanup itself always re-validates against the library, so pressing it on a stale list can only produce a refusal message, never a wrong deletion.
 ]]></description>
             <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.9/Agent-Bookworm-1.0.0-beta.9.dmg" length="8429914" type="application/octet-stream" sparkle:edSignature="djyuq5yNtSb9e0k5KggLAk+ZaSDQON/2CFsXGcW2qGOGVqThnNhX+F8qE0ICFHaUNK7wM2iGIqkLg+WMGffLDQ=="/>
-        </item>
-        <item>
-            <title>1.0.0-beta.8</title>
-            <pubDate>Sun, 29 Nov 2026 22:33:58 +0700</pubDate>
-            <sparkle:version>169</sparkle:version>
-            <sparkle:shortVersionString>1.0.0-beta.8</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[# Agent Bookworm 1.0.0-beta.8
-
-This release fixes the bookmark library's review workflow: the filter tabs now actually filter, the inspector shows every place a bookmark lives with quick actions, and typing in search no longer queries the encrypted library on every keystroke.
-
-### Fixed
-
-- **The Library filter tabs work.** "Cần review" and "Chờ xóa" were bound to the segmented control but never applied, so both tabs showed the full list. They now filter by review status, each tab label shows its count, and filtering composes with search. Paging moved to the progress row so a filtered view can no longer stop at the end of a page, and an empty filtered view offers to load more instead of dead-ending.
-- **The bookmark inspector is complete.** It previously showed only counts; it now lists every placement of the selected bookmark (browser profile › folder path) and adds **Open in browser** (http/https only — `javascript:` and `file:` URLs are refused), **Copy URL**, and **Copy title**.
-- **Search is debounced.** The search field waited 300 ms after your last keystroke before querying the core, instead of decrypting and scanning the whole library on every character.
-
-### Changed
-
-- The review-status flags shown by the filter tabs are derived from each bookmark's placements, so no protocol or on-disk format changed; existing libraries and checkpoints are untouched.
-]]></description>
-            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.8/Agent-Bookworm-1.0.0-beta.8.dmg" length="8268727" type="application/octet-stream" sparkle:edSignature="OT9jkOhlxkQKoLm8pCXdDE/AnnjMxYdPHaF+D+uv/53GNexqatcBCr2qla6h4/72inET98vkQbBLTu6Mc51NCA=="/>
         </item>
     </channel>
 </rss>
