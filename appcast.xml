@@ -5,6 +5,47 @@
         <link>https://github.com/SmithWinter/VibeBookworm-releases/releases</link>
         <language>en</language>
         <item>
+            <title>1.0.0-beta.14</title>
+            <pubDate>Mon, 07 Dec 2026 21:14:20 +0700</pubDate>
+            <sparkle:version>319</sparkle:version>
+            <sparkle:shortVersionString>1.0.0-beta.14</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[# Agent Bookworm 1.0.0-beta.14
+
+This release fixes an app freeze reported while a Health scan was running, and lands the fixes for
+nine findings from the 2026-12-07 full re-audit (1 high, 4 medium, 3 low). No data is migrated.
+
+### Fixed
+
+- **The app no longer freezes while a scan runs.** The daemon handled each connection's commands
+  one at a time, so a single slow command (e.g. an operation waiting on a silent browser extension)
+  blocked every later command on that connection — scan progress kept arriving while the Settings
+  screen's commands never got replies. Commands are now handled concurrently with a bounded pool.
+- **A failed or interrupted import no longer wipes or truncates a browser profile.** Chunked imports
+  are now staged server-side: the old bookmarks are only replaced in a single transaction when the
+  whole import arrives; an aborted or timed-out import leaves the profile untouched. A new
+  `transfer.import.items.abort` command discards a partial session.
+- **Undo can no longer race a running operation** (both now hold the same operation lock).
+- **Handshake with a silent daemon no longer hangs forever** — the timeout now closes the socket and
+  the reconnect loop proceeds.
+- **Hostile input hardening:** oversized frame declarations (beyond 64 MiB) drop the connection
+  instead of buffering gigabytes; ZIP imports use overflow-checked size math, cap the entry count,
+  and reject unsafe entry names (symlinks, absolute paths, `..`, option injection) before unzip;
+  crafted Netscape HTML with extreme folder nesting is rejected at depth 64.
+- **Smaller fixes:** sync settings no longer create phantom profile rows for unknown profiles; the
+  daemon drains finished handler tasks promptly and bounds its reply queue; daemon-reported counts
+  are clamped instead of crashing on overflow.
+
+### Internal
+
+- Regression tests cover every finding: failing-first probes for the import atomicity, the
+  connection wedge, lock serialization, parser caps, handshake timeout, frame cap and crafted ZIPs,
+  plus a real-socket end-to-end scan test with 1253 bookmarks.
+]]></description>
+            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.14/Agent-Bookworm-1.0.0-beta.14.dmg" length="9894717" type="application/octet-stream" sparkle:edSignature="OpS1lcqRxvDe/KANwxy6gBiOdIkqcIoe8YtjoUa/bCYLmEdvuORdXg/I0ONM/5y1gU60nm5J0FSb5sbhwJk9AQ=="/>
+        </item>
+        <item>
             <title>1.0.0-beta.13</title>
             <pubDate>Mon, 07 Dec 2026 13:54:12 +0700</pubDate>
             <sparkle:version>307</sparkle:version>
@@ -72,51 +113,6 @@ Health shows its results in tabs. No data is migrated; your library is untouched
   app UI), resolving through bookmark placements, so future scan options have one clear shape.
 ]]></description>
             <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.12/Agent-Bookworm-1.0.0-beta.12.dmg" length="9462501" type="application/octet-stream" sparkle:edSignature="EeRK8FQZghpudhE4uI/Dd+Md+z0tMFIhtZXvqScz+22I54MlLuSm7pX3MqmnyNWECP1KRhlEW7GGY5IgKtBuBQ=="/>
-        </item>
-        <item>
-            <title>1.0.0-beta.11</title>
-            <pubDate>Fri, 04 Dec 2026 18:50:36 +0700</pubDate>
-            <sparkle:version>290</sparkle:version>
-            <sparkle:shortVersionString>1.0.0-beta.11</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[# Agent Bookworm 1.0.0-beta.11
-
-This release makes sync reliable for large bookmark libraries and removes two UI freezes found in
-the 2026-12-04 full audit, plus a small hardening pass on the import path. No data is migrated; the
-library is rebuilt from the browser on the first resync after the update.
-
-### Fixed
-
-- **Large bookmark libraries sync reliably again.** The browser extension now sends the bookmark
-  snapshot to the app in size-capped chunks instead of one oversized message. Previously, any
-  library over roughly 1 MiB was dropped by the connection limit, so a full resync could repeat on
-  every flush without ever succeeding and the app's library could quietly lag behind the browser.
-  Chunked paging is negotiated between the extension and the daemon, so older components keep
-  working unchanged.
-- **Oversized messages no longer kill the extension connection.** The native messaging host now
-  reports an oversized frame back to the extension and keeps relaying instead of shutting down;
-  the extension records the error and asks for a resync on the next flush, as designed.
-- **Scanning browser profiles no longer freezes the app window.** The disk scan that lists every
-  Chrome/Brave/Edge/Safari profile now runs in the background.
-- **Importing a ZIP archive no longer freezes the app window.** Archive listing and extraction run
-  in the background; you can keep using the app while a large archive is unpacked.
-- **The import-source picker clears its selection after a fully successful import**, so tapping
-  "Import" again does not re-import everything by accident. A partial failure keeps the selection so
-  you can retry just the failed sources.
-
-### Security
-
-- **Import refuses a file whose final name was swapped for a symbolic link at the last moment.** The
-  import file is now opened with the kernel's no-follow flag, closing a residual race between the
-  path check and the open. The home-directory confinement from beta.10 is unchanged.
-
-### Internal
-
-- Every protocol fixture is round-trip tested, including the new paged snapshot command, so the
-  wire format cannot drift silently between the app, the daemon and the extensions.
-]]></description>
-            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.11/Agent-Bookworm-1.0.0-beta.11.dmg" length="9324641" type="application/octet-stream" sparkle:edSignature="MxQrDC80CxDFaIwMRoVJc5BkHJW4piGQOUBr+ZXz4fmDgL5sm12YJzzAW8h92Lk2VKj4VGGK3FP8b2nfLaYxCg=="/>
         </item>
     </channel>
 </rss>
