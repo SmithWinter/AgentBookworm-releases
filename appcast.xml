@@ -5,6 +5,37 @@
         <link>https://github.com/SmithWinter/VibeBookworm-releases/releases</link>
         <language>en</language>
         <item>
+            <title>1.0.0-beta.15</title>
+            <pubDate>Mon, 07 Dec 2026 22:06:26 +0700</pubDate>
+            <sparkle:version>323</sparkle:version>
+            <sparkle:shortVersionString>1.0.0-beta.15</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[# Agent Bookworm 1.0.0-beta.15
+
+This release fixes the slow tab switching right after the app opens. No data is migrated; your
+library is untouched.
+
+### Fixed
+
+- **Switching tabs right after launch is fast again.** During the launch import of a large library
+  (e.g. ~1700 bookmarks) the daemon held its single database lock across the whole import — including
+  the per-bookmark encryption — so every command the newly opened screen sent (profile list, scan
+  status, rules, …) queued behind it and the tab switch felt frozen. Encryption now happens before
+  the lock is taken, so the locked section is only fast SQLite work. Measured on a 1685-bookmark
+  import: a concurrent read went from waiting ~0.3–0.5 s (the whole import) to ~0.1 s.
+- The same lock-across-crypto pattern is fixed in every import path (chunked session finish,
+  single-shot item import, HTML file import, browser adapter resync) and in scan scope filtering.
+
+### Internal
+
+- Regression test: a concurrent read command must complete in under 200 ms while a 1685-item import
+  finish is in flight (fails on the previous code, passes now). Full suite: 459 Rust tests, 431
+  Swift tests green.
+]]></description>
+            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.15/Agent-Bookworm-1.0.0-beta.15.dmg" length="9915054" type="application/octet-stream" sparkle:edSignature="ctEWihsVnQgwwlxcT+wknM6Ir4E2cvWfuMmPz3qmpn++/2TP/ZJd5a51412HQ+DvqNWqgBL0KOPKBQeCPcAyBg=="/>
+        </item>
+        <item>
             <title>1.0.0-beta.14</title>
             <pubDate>Mon, 07 Dec 2026 21:14:20 +0700</pubDate>
             <sparkle:version>319</sparkle:version>
@@ -74,45 +105,6 @@ full library is back.
   covered by a regression test: 1200 bookmarks sent in three chunks now land as 1200 placements.
 ]]></description>
             <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.13/Agent-Bookworm-1.0.0-beta.13.dmg" length="9495100" type="application/octet-stream" sparkle:edSignature="kvqRxP9vPsGdYa4cUk17CGhvT2uQ1dY56PsjsfJTNxs3dRGQLH8cr43wnwBAyqFkbIlrag2zpPIeWm4OPFgDAw=="/>
-        </item>
-        <item>
-            <title>1.0.0-beta.12</title>
-            <pubDate>Sat, 05 Dec 2026 09:54:40 +0700</pubDate>
-            <sparkle:version>304</sparkle:version>
-            <sparkle:shortVersionString>1.0.0-beta.12</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[# Agent Bookworm 1.0.0-beta.12
-
-This release rethinks the app's main flow and lets you choose exactly which browser profiles a
-health scan covers. The sidebar is now five destinations, a new Overview screen greets you, and
-Health shows its results in tabs. No data is migrated; your library is untouched.
-
-### New
-
-- **Scan exactly the profiles you want.** The Health scan board lists every detected browser
-  profile (Chrome, Brave, Edge, Safari, …) with a checkbox, so one scan can cover one profile or
-  all of them. The chosen scope is sent to the daemon as an explicit profile list.
-- **The whole app flow is redesigned around five destinations.** The sidebar is now Overview,
-  Library, Health, Transfer and Settings (shortcuts Cmd+1…Cmd+5).
-- **New Overview landing screen.** A shared profile strip shows the browser profiles at a
-  glance and leads into the next action.
-- **Health results are grouped in tabs** — scan results, duplicates and sync issues — with a
-  badge counting open issues, so the outcome of a scan is readable at a glance.
-- **Settings absorbs Rules and Activity**, so everything about the app's behaviour lives in one
-  place. The Library screen reuses the shared profile strip.
-
-### Changed
-
-- **Repairs always show a preview before applying.** The repair preview is unchanged in spirit:
-  you still see exactly what will change before anything is applied.
-
-### Internal
-
-- Scan scope can be expressed as a profile list end to end (core model, daemon protocol,
-  app UI), resolving through bookmark placements, so future scan options have one clear shape.
-]]></description>
-            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.12/Agent-Bookworm-1.0.0-beta.12.dmg" length="9462501" type="application/octet-stream" sparkle:edSignature="EeRK8FQZghpudhE4uI/Dd+Md+z0tMFIhtZXvqScz+22I54MlLuSm7pX3MqmnyNWECP1KRhlEW7GGY5IgKtBuBQ=="/>
         </item>
     </channel>
 </rss>
