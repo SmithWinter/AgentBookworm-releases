@@ -5,6 +5,36 @@
         <link>https://github.com/SmithWinter/VibeBookworm-releases/releases</link>
         <language>en</language>
         <item>
+            <title>1.0.0-beta.13</title>
+            <pubDate>Mon, 07 Dec 2026 13:54:12 +0700</pubDate>
+            <sparkle:version>307</sparkle:version>
+            <sparkle:shortVersionString>1.0.0-beta.13</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[# Agent Bookworm 1.0.0-beta.13
+
+This release fixes a silent data-loss bug in the browser import: profiles with more than 500
+bookmarks kept only their last batch, so a large Safari library showed up with only a few hundred
+bookmarks in the app. No data is migrated; re-import (or a resync) the affected browser and the
+full library is back.
+
+### Fixed
+
+- **Importing a browser profile with more than 500 bookmarks no longer loses bookmarks.** The app
+  sends the parsed bookmarks in batches of 500, and each batch used to replace the profile's whole
+  library on the daemon side, so only the final batch survived (e.g. 1190 bookmarks showed up as
+  190). Imports now run as a begin → chunk → finish session: the old snapshot is cleared once, every
+  batch is merged in, and repairs are reapplied at the end. The single-shot import command keeps its
+  previous behavior.
+
+### Internal
+
+- New daemon commands `transfer.import.items.begin` / `.chunk` / `.finish` with protocol fixtures,
+  covered by a regression test: 1200 bookmarks sent in three chunks now land as 1200 placements.
+]]></description>
+            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.13/Agent-Bookworm-1.0.0-beta.13.dmg" length="9495100" type="application/octet-stream" sparkle:edSignature="kvqRxP9vPsGdYa4cUk17CGhvT2uQ1dY56PsjsfJTNxs3dRGQLH8cr43wnwBAyqFkbIlrag2zpPIeWm4OPFgDAw=="/>
+        </item>
+        <item>
             <title>1.0.0-beta.12</title>
             <pubDate>Sat, 05 Dec 2026 09:54:40 +0700</pubDate>
             <sparkle:version>304</sparkle:version>
@@ -87,40 +117,6 @@ library is rebuilt from the browser on the first resync after the update.
   wire format cannot drift silently between the app, the daemon and the extensions.
 ]]></description>
             <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.11/Agent-Bookworm-1.0.0-beta.11.dmg" length="9324641" type="application/octet-stream" sparkle:edSignature="MxQrDC80CxDFaIwMRoVJc5BkHJW4piGQOUBr+ZXz4fmDgL5sm12YJzzAW8h92Lk2VKj4VGGK3FP8b2nfLaYxCg=="/>
-        </item>
-        <item>
-            <title>1.0.0-beta.9</title>
-            <pubDate>Mon, 30 Nov 2026 14:58:38 +0700</pubDate>
-            <sparkle:version>180</sparkle:version>
-            <sparkle:shortVersionString>1.0.0-beta.9</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[# Agent Bookworm 1.0.0-beta.9
-
-This release adds empty-folder housekeeping after reconciliation, makes the app feel more alive with a small set of animations, and fixes a set of reliability issues found in review — including a service-worker process leak in the sidecar and a suspended-worker flush gap in the browser extension.
-
-### Added
-
-- **Empty-folder cleanup.** After reconciliation, the Reconciliation screen now lists folders that ended up empty, with a one-click cleanup. The cleanup runs in a single transaction, is preceded by an encrypted checkpoint, and can be undone from the Activity log. The commands are app-only: browser-extension frames are rejected by the allowlist.
-
-### Fixed
-
-- **Activity log readability.** Each row now shows a localized label for what happened (reconciliation applied, bookmark removed, folder cleanup, …) with a tinted status and a relative timestamp ("Vừa xong" / 5 minutes ago), instead of raw `op_…` ids.
-- **Sidecar process leak.** A restart race could spawn `bg-cored` after the old process was killed, leaving an orphan daemon behind. Teardown is now awaited and idempotent, and test teardown can no longer be skipped.
-- **Empty-folder detection no longer re-decrypts the whole library on every refresh.** The detected list is cached behind a dirty flag that is invalidated by any command that can change placements (reconciliation decisions, tombstones, conflict resolves, repairs, plan approvals, operations, undo, imports, reconnects). The core still re-validates every folder at apply time, so a stale cache can only cause a refusal — never a deletion.
-- **The browser extension no longer loses queued changes when its service worker is suspended.** The 2 s flush interval died with the worker; a `chrome.alarms` wake now flushes the persisted change queue (Chrome clamps alarms to 30 s, Firefox to 1 min, so flush latency grows while suspended — the queue itself is persisted).
-
-### Changed
-
-- **Motion quick-wins** on the existing motion system (every animation respects Reduce Motion): the save-from-extension sheet cross-fades between its states and celebrates a successful save; the Library list animates when you switch filter tabs or load more; the bookmark inspector cross-fades when the selection changes.
-- Internal test hardening: polling assertions now wait on recorded effects, not intermediate flags.
-
-### Notes for testers
-
-- No protocol or on-disk format changed; existing libraries and checkpoints are untouched.
-- The empty-folder card refreshes on connect, on the refresh button, and after a cleanup. The cleanup itself always re-validates against the library, so pressing it on a stale list can only produce a refusal message, never a wrong deletion.
-]]></description>
-            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.9/Agent-Bookworm-1.0.0-beta.9.dmg" length="8429914" type="application/octet-stream" sparkle:edSignature="djyuq5yNtSb9e0k5KggLAk+ZaSDQON/2CFsXGcW2qGOGVqThnNhX+F8qE0ICFHaUNK7wM2iGIqkLg+WMGffLDQ=="/>
         </item>
     </channel>
 </rss>
