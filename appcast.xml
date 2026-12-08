@@ -5,6 +5,46 @@
         <link>https://github.com/SmithWinter/VibeBookworm-releases/releases</link>
         <language>en</language>
         <item>
+            <title>1.0.0-beta.16</title>
+            <pubDate>Tue, 08 Dec 2026 12:44:28 +0700</pubDate>
+            <sparkle:version>328</sparkle:version>
+            <sparkle:shortVersionString>1.0.0-beta.16</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[# Agent Bookworm 1.0.0-beta.16
+
+This release finishes fixing the tab switching that was still slow right after the app opens.
+It includes one light data migration (a library revision counter); your bookmark data is
+unchanged.
+
+### Fixed
+
+- **Opening the app and switching tabs afterwards is several times faster.** At launch the app
+  fired many concurrent read commands (profile list, library queries, the reconcile plan, empty
+  folder housekeeping), and those commands decrypted the whole library while holding the single
+  database lock, while the installed-browser detection probed the file system synchronously on
+  the main thread. With a large library (~1700 bookmarks) the launch command storm lasted over
+  five seconds and a tab switch could wait nearly three. Read commands now hold the lock only
+  for fast SQLite work, decryption happens before the lock is taken, the reconcile plan is
+  cached by revision, and the browser probes run off the main thread. Measured on 1685
+  bookmarks: the launch storm drops from over 5.3 s to about 0.9 s, a tab switch from ~2.8 s to
+  ~0.4 s, and nothing blocks the main thread for more than 3 ms.
+- **The reconcile plan no longer reloads when nothing changed.** It used to be recomputed on
+  every tab appearance even with unchanged data. It is now cached and invalidated exactly when
+  the library changes, keyed by a new revision counter (migration 0012) — which also fixes a
+  cache that could go stale because timestamps only had second granularity.
+
+### Internal
+
+- Migration 0012 adds the `core_meta` table with a `library_revision` counter, bumped by
+  triggers on library table writes. Bookmark data is untouched.
+- New e2e regression tests measure against a real daemon with 1685 bookmarks: total launch
+  command-storm time, tab-switch time, and main-actor smoothness during a scan. Full suite
+  green: 464 Rust tests, 433 Swift tests.
+]]></description>
+            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.16/Agent-Bookworm-1.0.0-beta.16.dmg" length="9961397" type="application/octet-stream" sparkle:edSignature="cPpIRiSOEUbT/HbGdX84LrPffBifZyuymNGdzsRYprhcRt8h1RHinhHvrbvvB7QihAT1ZnMJnKO5l7YXOxGbCA=="/>
+        </item>
+        <item>
             <title>1.0.0-beta.15</title>
             <pubDate>Mon, 07 Dec 2026 22:06:26 +0700</pubDate>
             <sparkle:version>323</sparkle:version>
@@ -75,36 +115,6 @@ nine findings from the 2026-12-07 full re-audit (1 high, 4 medium, 3 low). No da
   plus a real-socket end-to-end scan test with 1253 bookmarks.
 ]]></description>
             <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.14/Agent-Bookworm-1.0.0-beta.14.dmg" length="9894717" type="application/octet-stream" sparkle:edSignature="OpS1lcqRxvDe/KANwxy6gBiOdIkqcIoe8YtjoUa/bCYLmEdvuORdXg/I0ONM/5y1gU60nm5J0FSb5sbhwJk9AQ=="/>
-        </item>
-        <item>
-            <title>1.0.0-beta.13</title>
-            <pubDate>Mon, 07 Dec 2026 13:54:12 +0700</pubDate>
-            <sparkle:version>307</sparkle:version>
-            <sparkle:shortVersionString>1.0.0-beta.13</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[# Agent Bookworm 1.0.0-beta.13
-
-This release fixes a silent data-loss bug in the browser import: profiles with more than 500
-bookmarks kept only their last batch, so a large Safari library showed up with only a few hundred
-bookmarks in the app. No data is migrated; re-import (or a resync) the affected browser and the
-full library is back.
-
-### Fixed
-
-- **Importing a browser profile with more than 500 bookmarks no longer loses bookmarks.** The app
-  sends the parsed bookmarks in batches of 500, and each batch used to replace the profile's whole
-  library on the daemon side, so only the final batch survived (e.g. 1190 bookmarks showed up as
-  190). Imports now run as a begin → chunk → finish session: the old snapshot is cleared once, every
-  batch is merged in, and repairs are reapplied at the end. The single-shot import command keeps its
-  previous behavior.
-
-### Internal
-
-- New daemon commands `transfer.import.items.begin` / `.chunk` / `.finish` with protocol fixtures,
-  covered by a regression test: 1200 bookmarks sent in three chunks now land as 1200 placements.
-]]></description>
-            <enclosure url="https://github.com/SmithWinter/VibeBookworm-releases/releases/download/v1.0.0-beta.13/Agent-Bookworm-1.0.0-beta.13.dmg" length="9495100" type="application/octet-stream" sparkle:edSignature="kvqRxP9vPsGdYa4cUk17CGhvT2uQ1dY56PsjsfJTNxs3dRGQLH8cr43wnwBAyqFkbIlrag2zpPIeWm4OPFgDAw=="/>
         </item>
     </channel>
 </rss>
